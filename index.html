@@ -1,0 +1,283 @@
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600&display=swap" rel="stylesheet">
+<head>
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            letter-spacing: 2px;
+            font-weight: 400;
+            background-color: #c4e4e6;
+        }
+        header {
+            text-align: left;
+            background-color: #a1dde2;
+            padding: 15px 25px;
+        }
+        main {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 40px;
+        }
+
+        main section p {
+            font-size: 20px;
+            letter-spacing: 1px;
+        }
+
+        input, select {
+            background-color: #e6f0f1;
+            border: none;
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 18px;
+            box-sizing: border-box;
+        }
+        input {
+            width: 65%;
+        }
+        select {
+            width: 32%;
+        }
+        button {
+            background-color: #a1dde2;
+            color: black;
+            border: none;
+            border-radius: 15px;
+            padding: 15px 35px;
+            font-size: 20px;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+        }
+        button:active {
+            transform: scale(0.90);
+        }
+        #percentage {
+            font-size: 45px;
+            font-weight: bold;
+        }
+        .progressContainer {
+            width: 90%;
+            height: 25px;
+            background-color: white;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 0 auto;
+        }
+        #progressBar {
+            width: 0%;
+            height: 100%;
+            background-color: #a1dde2;
+            border-radius: 20px;
+            transition: width 1.2s ease;
+        }
+        #timeLeft {
+            font-size: 20px;
+        }
+
+        main section:first-child {
+            background-color: white;
+            padding: 20px;
+            border-radius: 35px;
+            border-top: 35px solid #a1dde2;
+            box-sizing: border-box;
+            width: 40%;
+
+        }
+        main section:last-child {
+            border-left: 3px solid #a1dde2;
+            padding-left: 40px;
+            text-align: center;
+            padding: 25px;
+            width: 50%;
+        }
+        main section:last-child h2 {
+            font-size: 30px;
+        }
+        #kittenWrapper {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 250px;
+            height: 180px;
+            display: none;
+            z-index: 1000;
+            transform-origin: bottom center;
+        }
+        #uvaKitten {
+            width: 250px;
+            height: 180px;
+            object-fit: contain;
+            object-position: bottom;
+            cursor: pointer;
+            user-select: none;
+        }
+        @keyframes walkAcross {
+            from {
+                left: 0;
+                transform: translateX(-100%);
+            }
+            to {
+                left: 100%;
+                transform: translateX(0);
+            }
+        }
+        @keyframes kittenClick {
+            0%  { transform: scale(1); }
+            50%  { transform: scale(0.85); }
+            100%  { transform: scale(1); }
+        }
+        #uvaKitten.clicked {
+            animation: kittenClick 0.2s ease;
+        }
+        #kittenWrapper.walking {
+            display: block;
+            animation: walkAcross 30s linear forwards;
+        }
+        #kittenWrapper.paused {
+            animation-play-state: paused;
+        }
+
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Welcome to UVA!</h1>
+        <p>Your personal savings calculator.</p>
+    </header>
+
+    <main>
+        <section>
+
+          <h2>My Savings Calculator</h2>
+          <p>How often and how much do you save?</p>
+          <input type="number" id="amount" min="0" placeholder="Enter amount">
+          <select id="frequency">
+              <option value="day">Per day</option>
+              <option value="week">Per week</option>
+              <option value="month">Per month</option>
+          </select>
+
+          <p>How many days have you been saving?</p>
+          <input type="number" id="days" min="0" placeholder="Enter days">
+
+          <p>What is your savings goal?</p>
+          <input type="number" id="goal" min="0" placeholder="Enter goal">
+
+          <br>
+          <br>
+
+          <button id="calculateButton">Calculate!</button>
+
+        </section> 
+
+        <section>
+
+          <h2>Your progress:</h2>
+          <p id="percentage">0%</p>
+          <div class="progressContainer">
+            <div id="progressBar"></div>
+          </div>
+          <p id="savedAmount">Your saved amount will appear here.</p>
+          <p id="timeLeft">Your remaining time will appear here.</p>
+
+        </section>  
+
+
+    </main>
+    <audio id="meowSound" src="meow.mp3"></audio>
+    <div id="kittenWrapper">
+        <img id="uvaKitten" src="catwalk.png" alt="A walking kitten">
+    </div>
+    <script>
+        document.getElementById("calculateButton").addEventListener("click", function() {
+
+            let amount = Number(document.getElementById("amount").value);
+            let frequency = document.getElementById("frequency").value;
+            let days = Number(document.getElementById("days").value);
+            let goal = Number(document.getElementById("goal").value);
+        
+            let savedAmount;
+
+            if (frequency === "day") {
+              savedAmount = amount * days;
+            }
+
+            else if (frequency === "week") {
+              savedAmount = amount * days / 7;
+            }
+
+            else if (frequency === "month") {
+              savedAmount = amount * days / 30;
+            }
+
+            let dailyRate;
+
+            if (frequency === "day") {
+                dailyRate = amount;
+            }
+            else if (frequency === "week") {
+                dailyRate = amount / 7;
+            }
+            else if (frequency === "month") {
+                dailyRate = amount / 30;
+            }
+
+            document.getElementById("savedAmount").textContent =
+              "You've saved:" + savedAmount.toFixed(2);
+            if (goal > 0) {
+              let percentage = (savedAmount / goal) * 100;
+
+              document.getElementById("percentage").textContent =
+                  percentage.toFixed(1) + "%";
+            
+              document.getElementById("progressBar").style.width =
+                 Math.min(percentage, 100) + "%";
+              if (savedAmount >= goal) {
+                  document.getElementById("timeLeft").textContent =
+                     "Goal achieved!";
+              }
+              else {
+                  let remainingAmount = goal - savedAmount;
+                  let remainingDays = Math.ceil(remainingAmount / dailyRate);
+
+                  document.getElementById("timeLeft").textContent =
+                      remainingDays + " days remaining";
+              }
+          } else {
+            document.getElementById("timeLeft").textContent =
+               "Pleas enter a valid goal.";
+          }
+        });
+        let kitten = document.getElementById("uvaKitten");
+        let kittenWrapper = document.getElementById("kittenWrapper");
+        let isSitting = false;
+
+        setTimeout(function() {
+            kittenWrapper.style.display = "block";
+            kittenWrapper.classList.add("walking");
+        }, 30000);
+        kitten.addEventListener("click", function(){
+            kitten.classList.remove("clicked");
+            void kittenWrapper.offsetWidth;
+            kitten.classList.add("clicked");
+            if (isSitting) {
+                return;
+            }
+            isSitting = true;
+            let meow = document.getElementById("meowSound");
+
+            meow.currentTime = 0
+            meow.play();
+            kittenWrapper.classList.add("paused");
+            kitten.src = "catsit.png";
+            setTimeout(function() {
+                kitten.src = "catwalk.png";
+                kittenWrapper.classList.remove("paused");
+                isSitting = false;
+            }, 1500);
+        });
+    </script>
+</body>
+
