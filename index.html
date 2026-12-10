@@ -291,6 +291,12 @@
             document.getElementById("timeLeft").textContent =
                "Pleas enter a valid goal.";
           }
+          if (window.matchMedia("(max-width: 700px)").matches) {
+            document.querySelector("main section:last-child").scrollIntoView({
+               behavior: "smooth",
+               block: "end"
+            });
+          }
         });
         let kitten = document.getElementById("uvaKitten");
         let kittenWrapper = document.getElementById("kittenWrapper");
